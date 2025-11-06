@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Course Management System</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f9fafb;
+      color: #333;
+    }
+    header {
+      background: #1f2937;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      background: #374151;
+    }
+    nav button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: #374151;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    nav button.active, nav button:hover {
+      background: #10b981;
+    }
+    .container {
+      padding: 20px;
+      max-width: 1100px;
+      margin: auto;
+    }
+    .section {
+      display: none;
+      margin-top: 20px;
+    }
+    .section.active {
+      display: block;
+    }
+    h2 {
+      color: #111827;
+      margin-top: 0;
+    }
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .btn-small {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: #10b981;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-small:hover {
+      background: #059669;
+    }
+    pre {
+      background: #f3f4f6;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      overflow-x: auto;
+    }
+    .course-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+    .course-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+    .course-card img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      margin-bottom: 10px;
+    }
+    .course-contents {
+      margin-top: 10px;
+      padding: 10px;
+      text-align: left;
+      font-size: 14px;
+      background: #f3f4f6;
+      border-radius: 6px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Online Course Management System</h1>
+    <p>Educators create & manage courses. Students enroll, learn, and submit assignments.</p>
+  </header>
+
+  <nav>
+    <button class="tab active" onclick="showTab('dashboard')">Course Dashboard</button>
+    <button class="tab" onclick="showTab('admin')">Educator Panel</button>
+    <button class="tab" onclick="showTab('student')">Student Panel</button>
+  </nav>
+
+  <div class="container">
+
+    <!-- Course Dashboard -->
+    <div id="dashboard" class="section active">
+      <h2>Available Courses</h2>
+      <div class="course-list" id="courseList"></div>
+    </div>
+
+    <!-- Educator Panel -->
+    <div id="admin" class="section">
+      <!-- Login Form -->
+      <div id="educatorLogin" class="card">
+        <h2>Educator Login</h2>
+        <p style="font-size:14px;color:#6b7280;">
+          <strong>Sample Credentials:</strong><br>
+          Username: <code>admin</code><br>
+          Password: <code>1234</code>
+        </p>
+        <input type="text" id="educatorUser" placeholder="Username">
+        <input type="password" id="educatorPass" placeholder="Password">
+        <button class="btn-small" onclick="educatorLogin()">Login</button>
+        <pre id="loginResult"></pre>
+      </div>
+
+      <!-- Educator Dashboard -->
+      <div id="educatorDashboard" style="display:none;">
+        <div class="card" id="educatorIntro">
+          <h2>👩‍🏫 Welcome, Educator!</h2>
+          <p>
+            You now have access to manage your online courses and student activities.  
+            Here’s what you can do:
+          </p>
+          <ul style="line-height:1.6;">
+            <li>📘 <strong>Create and publish courses</strong> for students to enroll.</li>
+            <li>📈 <strong>Track student progress</strong> for any course.</li>
+            <li>🧾 <strong>View submitted assignments</strong> from learners.</li>
+            <li>📢 <strong>Send announcements</strong> and updates to all students.</li>
+          </ul>
+          <p style="color:#374151;font-size:14px;">
+            Use the tools below to start managing your courses effectively.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Create New Course</h2>
+          <input type="text" id="courseTitle" placeholder="Course Title">
+          <textarea id="courseContent" placeholder="Course Content (comma-separated topics)"></textarea>
+          <button class="btn-small" onclick="createCourse()">Create Course</button>
+          <pre id="createCourseResult"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Manage Student Progress</h2>
+          <input type="number" id="progressCourseId" placeholder="Course ID">
+          <button class="btn-small" onclick="trackProgress()">Check Progress</button>
+          <pre id="progressResult"></pre>
+        </div>
+
+        <div class="card">
+          <h2>View Assignments</h2>
+          <input type="number" id="assignmentCourseId" placeholder="Course ID">
+          <button class="btn-small" onclick="viewAssignments()">View</button>
+          <pre id="assignmentList"></pre>
+        </div>
+
+        <div class="card">
+          <h2>Send Announcement</h2>
+          <textarea id="announcementText" placeholder="Write announcement..."></textarea>
+          <button class="btn-small" onclick="sendAnnouncement()">Send</button>
+          <pre id="announcementResult"></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Panel -->
+    <div id="student" class="section">
+      <!-- Enrollment Form -->
+      <div id="studentEnroll" class="card">
+        <h2>Enroll in Course</h2>
+        <input type="text" id="studentName" placeholder="Student Name">
+        <input type="number" id="enrollCourseId" placeholder="Course ID">
+        <button class="btn-small" onclick="enrollCourse()">Enroll</button>
+        <pre id="enrollResult"></pre>
+      </div>
+
+      <!-- Student Dashboard -->
+      <div id="studentDashboard" style="display:none;">
+        <div class="card">
+          <h2 id="courseTitleDisplay"></h2>
+          <p id="courseDescDisplay"></p>
+          <p><strong>Mentor:</strong> <span id="mentorName">Dr. John Smith</span></p>
+        </div>
+
+        <div class="card">
+          <h2>📂 Course Materials</h2>
+          <ul id="courseMaterials"></ul>
+        </div>
+
+        <div class="card">
+          <h2>💬 Interaction Session</h2>
+          <textarea id="studentMessage" placeholder="Ask your question..."></textarea>
+          <button class="btn-small" onclick="sendMessage()">Send</button>
+          <pre id="messageBoard"></pre>
+        </div>
+
+        <div class="card">
+          <h2>📊 Course Progress</h2>
+          <div style="background:#e5e7eb;border-radius:6px;overflow:hidden;">
+            <div style="background:#10b981;color:white;text-align:center;height:24px;width:0%;" id="progressBar">0%</div>
+          </div>
+          <button class="btn-small" onclick="updateProgress()">Update Progress</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- Courses Data ---
+    const courses = [
+      {id:1,title:"Python",desc:"Learn Python basics, OOP, and data science applications.",img:"https://cdn-icons-png.flaticon.com/512/3098/3098090.png",contents:["Introduction to Python","Variables & Data Types","Functions","OOP in Python","Modules & Libraries","Data Science Basics"]},
+      {id:2,title:"Java",desc:"Master OOP, inheritance, polymorphism, and Spring Boot.",img:"https://cdn-icons-png.flaticon.com/512/226/226777.png",contents:["Java Basics","Classes & Objects","Inheritance & Polymorphism","Collections Framework","Multithreading","Spring Boot Introduction"]},
+      {id:3,title:"C Programming",desc:"Understand memory management, pointers, and structures.",img:"https://cdn-icons-png.flaticon.com/512/3665/3665923.png",contents:["Introduction to C","Data Types & Operators","Pointers","Functions & Recursion","Structures & Unions","File Handling"]},
+      {id:4,title:"C++",desc:"Dive into OOP, STL, and competitive programming.",img:"https://cdn-icons-png.flaticon.com/512/6132/6132222.png",contents:["C++ Basics","Classes & Objects","Inheritance","Polymorphism","STL","Competitive Programming Techniques"]},
+      {id:5,title:"HTML & Web Basics",desc:"Learn to build responsive web pages with HTML & CSS.",img:"https://cdn-icons-png.flaticon.com/512/732/732212.png",contents:["HTML Basics","Forms & Inputs","CSS Styling","Responsive Design","Intro to JavaScript","Building Web Pages"]},
+      {id:6,title:"Data Structures",desc:"Master arrays, linked lists, stacks, queues, and trees.",img:"https://cdn-icons-png.flaticon.com/512/148/148947.png",contents:["Arrays & Strings","Linked Lists","Stacks & Queues","Trees","Graphs","Sorting & Searching"]},
+      {id:7,title:"SQL",desc:"Learn database design, queries, joins, and transactions.",img:"https://cdn-icons-png.flaticon.com/512/4248/4248443.png",contents:["Intro to Databases","SQL Basics","Joins & Subqueries","Constraints & Keys","Transactions","Stored Procedures"]},
+      {id:8,title:"JavaScript",desc:"Learn DOM manipulation, ES6, and interactive web apps.",img:"https://cdn-icons-png.flaticon.com/512/5968/5968292.png",contents:["JavaScript Basics","Functions & Objects","DOM Manipulation","ES6 Features","Events & Listeners","Building Interactive Web Apps"]}
+    ];
+
+    let enrollments = {};
+    let assignments = {};
+    let announcements = [];
+
+    // Load courses on dashboard
+    function loadCourses() {
+      let courseList = document.getElementById("courseList");
+      courseList.innerHTML = "";
+      courses.forEach(c => {
+        let card = document.createElement("div");
+        card.className = "course-card";
+        card.innerHTML = `
+          <img src="${c.img}" alt="${c.title}">
+          <h3>${c.title}</h3>
+          <p>${c.desc}</p>
+          <p><strong>Course ID:</strong> ${c.id}</p>
+          <button class="btn-small" onclick="toggleContents(${c.id})">View Contents</button>
+          <div class="course-contents" id="contents-${c.id}">
+            <ul>${c.contents.map(item => `<li>${item}</li>`).join("")}</ul>
+          </div>
+        `;
+        courseList.appendChild(card);
+      });
+    }
+
+    function toggleContents(id) {
+      let div = document.getElementById("contents-" + id);
+      div.style.display = (div.style.display === "block") ? "none" : "block";
+    }
+
+    function showTab(tab) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById(tab).classList.add("active");
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.querySelector(`nav button[onclick="showTab('${tab}')"]`).classList.add("active");
+    }
+
+    // --- Educator Login ---
+    function educatorLogin() {
+      let user = document.getElementById("educatorUser").value.trim();
+      let pass = document.getElementById("educatorPass").value.trim();
+      const loginResult = document.getElementById("loginResult");
+
+      if (user === "admin" && pass === "1234") {
+        document.getElementById("educatorLogin").style.display = "none";
+        document.getElementById("educatorDashboard").style.display = "block";
+      } else {
+        loginResult.textContent = "❌ Invalid credentials! Try Username: admin | Password: 1234";
+      }
+    }
+
+    // Educator Features
+    function createCourse() {
+      const title = document.getElementById("courseTitle").value;
+      const content = document.getElementById("courseContent").value;
+      courses.push({id:courses.length+1,title,desc:content,img:"",contents:content.split(",")});
+      loadCourses();
+      document.getElementById("createCourseResult").textContent=`✅ Course '${title}' created.`;
+    }
+
+    function trackProgress() {
+      let id = document.getElementById("progressCourseId").value;
+      document.getElementById("progressResult").textContent = 
+        enrollments[id] ? JSON.stringify(enrollments[id],null,2) : "No students enrolled yet.";
+    }
+
+    function viewAssignments() {
+      let id = document.getElementById("assignmentCourseId").value;
+      document.getElementById("assignmentList").textContent = 
+        assignments[id] ? JSON.stringify(assignments[id],null,2) : "No assignments submitted yet.";
+    }
+
+    function sendAnnouncement() {
+      let text = document.getElementById("announcementText").value;
+      announcements.push(text);
+      document.getElementById("announcementResult").textContent="📢 Announcement sent!";
+    }
+
+    // --- Student Features ---
+    let currentCourse = null;
+    let progress = 0;
+    let messages = [];
+
+    function enrollCourse() {
+      let name = document.getElementById("studentName").value;
+      let cid = document.getElementById("enrollCourseId").value;
+      let course = courses.find(c => c.id == cid);
+
+      if(course){
+        currentCourse = course;
+        if(!enrollments[cid]) enrollments[cid]=[];
+        enrollments[cid].push({student:name,progress:"0%"});
+        document.getElementById("enrollResult").textContent=`✅ ${name} enrolled in ${course.title}`;
+        document.getElementById("studentEnroll").style.display="none";
+        document.getElementById("studentDashboard").style.display="block";
+        document.getElementById("courseTitleDisplay").textContent = course.title;
+        document.getElementById("courseDescDisplay").textContent = course.desc;
+        document.getElementById("courseMaterials").innerHTML = course.contents.map(c => `<li>${c}</li>`).join("");
+      } else {
+        document.getElementById("enrollResult").textContent="❌ Invalid Course ID!";
+      }
+    }
+
+    function sendMessage() {
+      let msg = document.getElementById("studentMessage").value;
+      if(msg){
+        messages.push("You: " + msg);
+        document.getElementById("messageBoard").textContent = messages.join("\n");
+        document.getElementById("studentMessage").value = "";
+      }
+    }
+
+    function updateProgress() {
+      if(progress < 100){
+        progress += 20;
+        document.getElementById("progressBar").style.width = progress + "%";
+        document.getElementById("progressBar").textContent = progress + "%";
+      }
+    }
+
+    loadCourses();
+  </script>
+
+</body>
+</html>
